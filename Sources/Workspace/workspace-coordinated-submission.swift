@@ -85,24 +85,9 @@ public struct WorkspaceCoordinatedSubmission: Sendable {
         in workspace: WorkspaceContext
     ) async throws -> StandardMutationSubmission {
         for planned in plan.entries {
-            switch planned.entry {
-            case .copy(let operation):
+            for access in planned.workspaceAccesses {
                 _ = try workspace.authorize(
-                    operation.source.path, capability: .read
-                )
-                _ = try workspace.authorize(
-                    operation.destination.path, capability: .write
-                )
-            case .move(let operation):
-                _ = try workspace.authorize(
-                    operation.source.path, capability: .write
-                )
-                _ = try workspace.authorize(
-                    operation.destination.path, capability: .write
-                )
-            case .create_text, .replace_text, .edit_text, .delete:
-                _ = try workspace.authorize(
-                    planned.target.path, capability: .write
+                    access.path, capability: access.capability
                 )
             }
         }
@@ -131,5 +116,57 @@ public struct WorkspaceCoordinatedSubmission: Sendable {
 
     public func close() async throws {
         try await participant.close()
+    }
+}
+
+public extension StandardPlannedMutation {
+    /// Every path this mutation touches, with the capability it needs. A copy
+    /// reads its source; everything else writes.
+    var workspaceAccesses: [(path: String, capability: WorkspaceCapability)] {
+        switch entry {
+        case .copy(let operation):
+            return [
+                (operation.source.path, .read),
+                (operation.destination.path, .write),
+            ]
+        case .move(let operation):
+            return [
+                (operation.source.path, .write),
+                (operation.destination.path, .write),
+            ]
+        case .create_text, .replace_text, .edit_text, .delete:
+            return [
+                (target.path, .write),
+            ]
+        }
+    }
+}
+
+public extension Workspace {
+    /// Authorizes a planned mutation against this workspace as it is now. For
+    /// `WriteExecutionContext.admission` at publication: submission checked
+    /// every path against the tree as it was, and an earlier entry of the same
+    /// publication can put a symlink on a later one's path.
+    func requirePublishable(
+        _ planned: StandardPlannedMutation
+    ) throws {
+        for access in planned.workspaceAccesses {
+            _ = try authorize(
+                access.path,
+                capability: access.capability
+            )
+        }
+    }
+
+    /// An execution context whose admission is `requirePublishable`.
+    var publicationContext: WriteExecutionContext {
+        let workspace = self
+        return .init(
+            admission: { planned in
+                try workspace.requirePublishable(
+                    planned
+                )
+            }
+        )
     }
 }
