@@ -70,7 +70,7 @@
       "location" : "https://github.com/swift-lco/IO.git",
       "state" : {
         "branch" : "master",
-        "revision" : "969369a8c8df97d65fa2f1e317a5cbf802042f25"
+        "revision" : "304abba27ab4d493bb30bd0ffba5a1fa05d01a04"
       }
     },
     {
@@ -80,15 +80,6 @@
       "state" : {
         "branch" : "master",
         "revision" : "511965d70f2dbfd2d08eb1eb4460d90705be65c3"
-      }
-    },
-    {
-      "identity" : "methods",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swift-lco/Methods.git",
-      "state" : {
-        "branch" : "master",
-        "revision" : "fcd9d14a11409fd748c174eadfdeedfde2c9ed5f"
       }
     },
     {
@@ -106,7 +97,7 @@
       "location" : "https://github.com/swift-lco/Path.git",
       "state" : {
         "branch" : "master",
-        "revision" : "ee1328a2aa710763ab346ee947731a8644fb6eea"
+        "revision" : "3c49636d793ade3fe980d52340c1c98fa84f9650"
       }
     },
     {
@@ -125,15 +116,6 @@
       "state" : {
         "branch" : "master",
         "revision" : "fd742bc75a0d535f9f0de3c320a7df47f1153af5"
-      }
-    },
-    {
-      "identity" : "protocolcomponents",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/swift-webc/ProtocolComponents.git",
-      "state" : {
-        "branch" : "master",
-        "revision" : "e7a14cb15fccdf57e362f569e5683c639f78ab47"
       }
     },
     {
@@ -173,12 +155,21 @@
       }
     },
     {
+      "identity" : "uri",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-lco/URI.git",
+      "state" : {
+        "branch" : "master",
+        "revision" : "a413eefcae70a58c0d620ee483e96fcad53b82c4"
+      }
+    },
+    {
       "identity" : "writers",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swift-lco/Writers.git",
       "state" : {
         "branch" : "master",
-        "revision" : "3808cc5587f79ad3e76e4c94110af985d18f9181"
+        "revision" : "1d408c061395773698a04fc0166a07aa3db3622e"
       }
     }
   ],

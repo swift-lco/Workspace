@@ -1,4 +1,6 @@
 import Foundation
+import Path
+import IO
 import Writers
 
 public enum WorkspaceCoordinatedSubmissionError: Error, Sendable, LocalizedError {
@@ -158,7 +160,9 @@ public extension Workspace {
         }
     }
 
-    /// An execution context whose admission is `requirePublishable`.
+    /// An execution context whose admission is `requirePublishable`, and whose
+    /// filesystem operations are confined to this workspace's roots and policy,
+    /// so a symlink planted after admission cannot redirect them.
     var publicationContext: WriteExecutionContext {
         let workspace = self
         return .init(
@@ -166,7 +170,37 @@ public extension Workspace {
                 try workspace.requirePublishable(
                     planned
                 )
-            }
+            },
+            confinement: confinement
         )
+    }
+
+    /// Confines filesystem operations to this workspace's roots. Each physical
+    /// path is authorized with the capability its operation needs (`.write` for
+    /// anything that changes the tree), so a raced link cannot turn a write
+    /// into one on a read-only root.
+    var confinement: FileSystemConfinement {
+        let workspace = self
+
+        return FileSystemConfinement(
+            roots: paths.roots.values.map {
+                $0.scope.rootURL
+            }
+        ) { _, logical, access in
+            do {
+                _ = try workspace.authorize(
+                    logical.path,
+                    capability: access == .write ? .write : .read
+                )
+            } catch let error as PathSandboxError {
+                // Each hop is checked as it is taken.
+                switch error {
+                case .symlinkEscapesRoots, .symlinkNotFollowed, .symlinkLoop:
+                    return
+                default:
+                    throw error
+                }
+            }
+        }
     }
 }
