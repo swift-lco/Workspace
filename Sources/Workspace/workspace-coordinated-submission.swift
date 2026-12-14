@@ -160,21 +160,6 @@ public extension Workspace {
         }
     }
 
-    /// An execution context whose admission is `requirePublishable`, and whose
-    /// filesystem operations are confined to this workspace's roots and policy,
-    /// so a symlink planted after admission cannot redirect them.
-    var publicationContext: WriteExecutionContext {
-        let workspace = self
-        return .init(
-            admission: { planned in
-                try workspace.requirePublishable(
-                    planned
-                )
-            },
-            confinement: confinement
-        )
-    }
-
     /// Confines filesystem operations to this workspace's roots. Each physical
     /// path is authorized with the capability its operation needs (`.write` for
     /// anything that changes the tree), so a raced link cannot turn a write
@@ -202,5 +187,26 @@ public extension Workspace {
                 }
             }
         }
+    }
+}
+
+public extension WriteExecutionContext {
+    /// Publication in `workspace`: each entry is authorized again right before
+    /// it applies (`requirePublishable`), and every filesystem operation is
+    /// confined to the workspace's roots by capability, so a symlink planted
+    /// after admission cannot redirect it. Without a workspace, a plain context.
+    static func publishing(
+        in workspace: Workspace?
+    ) -> Self {
+        guard let workspace else {
+            return .init()
+        }
+
+        return .init(
+            admission: { planned in
+                try workspace.requirePublishable(planned)
+            },
+            confinement: workspace.confinement
+        )
     }
 }
