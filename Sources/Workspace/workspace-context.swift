@@ -62,7 +62,7 @@ public extension WorkspaceContext {
     /// The workspace's filesystem confinement (`Workspace.confinement`): run a
     /// tool's file access inside it so a symlink planted after authorization
     /// cannot send a read or write outside the roots.
-    var confinement: FileSystemConfinement {
+    var confinement: FileSystemConfinement? {
         workspace.confinement
     }
 

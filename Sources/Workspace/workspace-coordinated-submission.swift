@@ -165,7 +165,13 @@ public extension Workspace {
     /// listings against the roots' policy, contents with the `.read` grant,
     /// changes with the `.write` grant. So a raced link can neither leave the
     /// roots nor turn a write into one on a read-only root.
-    var confinement: FileSystemConfinement {
+    ///
+    /// Nil under `symlinks: .anywhere`, which opts out of link checks.
+    var confinement: FileSystemConfinement? {
+        guard symlinks != .anywhere else {
+            return nil
+        }
+
         let workspace = self
 
         return FileSystemConfinement(
