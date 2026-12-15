@@ -70,7 +70,7 @@
       "location" : "https://github.com/swift-lco/IO.git",
       "state" : {
         "branch" : "master",
-        "revision" : "d6afe46e8461b9da1557c70e565e2fc793cf4d70"
+        "revision" : "9a1e5c92a8f03626ac2eafdf13a2d176e841dcfe"
       }
     },
     {
@@ -169,7 +169,7 @@
       "location" : "https://github.com/swift-lco/Writers.git",
       "state" : {
         "branch" : "master",
-        "revision" : "c7d788292e587c28bb2e847d1c5165b776b39feb"
+        "revision" : "46ab466685f65efaf64998344a5bb02ed9ad7501"
       }
     }
   ],

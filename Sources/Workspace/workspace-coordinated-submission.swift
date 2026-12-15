@@ -177,7 +177,8 @@ public extension Workspace {
         return FileSystemConfinement(
             roots: paths.roots.values.map {
                 $0.scope.rootURL
-            }
+            },
+            followsLinks: symlinks != .never
         ) { _, logical, access in
             do {
                 switch access {
