@@ -161,9 +161,10 @@ public extension Workspace {
     }
 
     /// Confines filesystem operations to this workspace's roots. Each physical
-    /// path is authorized with the capability its operation needs (`.write` for
-    /// anything that changes the tree), so a raced link cannot turn a write
-    /// into one on a read-only root.
+    /// path is authorized for what the operation does there: metadata and
+    /// listings against the roots' policy, contents with the `.read` grant,
+    /// changes with the `.write` grant. So a raced link can neither leave the
+    /// roots nor turn a write into one on a read-only root.
     var confinement: FileSystemConfinement {
         let workspace = self
 
@@ -173,10 +174,20 @@ public extension Workspace {
             }
         ) { _, logical, access in
             do {
-                _ = try workspace.authorize(
-                    logical.path,
-                    capability: access == .write ? .write : .read
-                )
+                switch access {
+                case .inspect:
+                    let containing = workspace.paths.roots.values
+                        .filter { WorkspaceContext.contains($0.scope.rootURL, logical) }
+                        .max { $0.scope.rootURL.pathComponents.count < $1.scope.rootURL.pathComponents.count }
+                    _ = try workspace.paths.authorize(
+                        logical,
+                        rootIdentifier: containing?.id
+                    )
+                case .read:
+                    _ = try workspace.authorize(logical.path, capability: .read)
+                case .write:
+                    _ = try workspace.authorize(logical.path, capability: .write)
+                }
             } catch let error as PathSandboxError {
                 // Each hop is checked as it is taken.
                 switch error {

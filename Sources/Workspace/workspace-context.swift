@@ -1,4 +1,5 @@
 import Foundation
+import IO
 import Path
 import Position
 import Readers
@@ -56,6 +57,13 @@ public extension WorkspaceContext {
 
     var symlinks: PathSymlinkPolicy {
         workspace.symlinks
+    }
+
+    /// The workspace's filesystem confinement (`Workspace.confinement`): run a
+    /// tool's file access inside it so a symlink planted after authorization
+    /// cannot send a read or write outside the roots.
+    var confinement: FileSystemConfinement {
+        workspace.confinement
     }
 
     var grants: [WorkspaceGrant] {
