@@ -154,7 +154,7 @@ public extension Workspace {
     ) throws {
         for access in planned.workspaceAccesses {
             _ = try authorize(
-                access.path,
+                URL(fileURLWithPath: access.path),
                 capability: access.capability
             )
         }
@@ -176,17 +176,14 @@ public extension Workspace {
             do {
                 switch access {
                 case .inspect:
-                    let containing = workspace.paths.roots.values
-                        .filter { WorkspaceContext.contains($0.scope.rootURL, logical) }
-                        .max { $0.scope.rootURL.pathComponents.count < $1.scope.rootURL.pathComponents.count }
                     _ = try workspace.paths.authorize(
                         logical,
-                        rootIdentifier: containing?.id
+                        rootIdentifier: workspace.containingRoot(of: logical)
                     )
                 case .read:
-                    _ = try workspace.authorize(logical.path, capability: .read)
+                    _ = try workspace.authorize(logical, capability: .read)
                 case .write:
-                    _ = try workspace.authorize(logical.path, capability: .write)
+                    _ = try workspace.authorize(logical, capability: .write)
                 }
             } catch let error as PathSandboxError {
                 // Each hop is checked as it is taken.
@@ -218,6 +215,37 @@ public extension WriteExecutionContext {
                 try workspace.requirePublishable(planned)
             },
             confinement: workspace.confinement
+        )
+    }
+}
+
+public extension Workspace {
+    /// The innermost root containing the absolute `url`, if any.
+    func containingRoot(
+        of url: URL
+    ) -> PathAccessRootIdentifier? {
+        roots
+            .filter { WorkspaceContext.contains($0.scope.rootURL, url) }
+            .max { $0.scope.rootURL.pathComponents.count < $1.scope.rootURL.pathComponents.count }?
+            .id
+    }
+
+    /// Authorizes an absolute `url` under the innermost root that contains it.
+    /// (`authorize(_: String, …)` reads its path relative to a root.)
+    func authorize(
+        _ url: URL,
+        capability: WorkspaceCapability
+    ) throws -> WorkspaceAuthorization {
+        let root = containingRoot(of: url)
+        let path = try paths.scope(
+            url.standardizedFileURL,
+            rootIdentifier: root
+        )
+
+        return try authorize(
+            rootIdentifier: root,
+            path: path,
+            capability: capability
         )
     }
 }
